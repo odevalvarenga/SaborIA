@@ -1,12 +1,31 @@
+import os
+from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, ValidationError
 from typing import List
+from dotenv import load_dotenv
 
 from services.gemini_service import (
     generate_recipe,
     AIServiceUnavailableError,
     AIInvalidResponseError
+)
+
+
+# Load the backend-local .env for local development. Render supplies these as
+# environment variables, so this remains a no-op there.
+load_dotenv(Path(__file__).with_name(".env"))
+
+frontend_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+frontend_url = os.getenv("FRONTEND_URL", "")
+frontend_origins.extend(
+    origin.strip().rstrip("/")
+    for origin in frontend_url.split(",")
+    if origin.strip()
 )
 
 
@@ -17,10 +36,7 @@ app = FastAPI(
 )
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=frontend_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

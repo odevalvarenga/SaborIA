@@ -1,15 +1,18 @@
 import json
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 from google import genai
+
+
 class AIServiceUnavailableError(Exception):
     pass
 
 class AIInvalidResponseError(Exception):
     pass
 
-load_dotenv()
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 api_key = os.getenv("GEMINI_API_KEY")
 model_name = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
