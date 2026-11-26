@@ -3,8 +3,6 @@ import os
 
 from dotenv import load_dotenv
 from google import genai
-from google.genai.errors import ServerError
-
 class AIServiceUnavailableError(Exception):
     pass
 
@@ -118,11 +116,10 @@ def generate_recipe(
             model=model_name,
             prompt=prompt
         )
-
-    except ServerError:
+    except Exception as primary_error:
 
         print(
-            f"Modelo principal indisponível ({model_name}). "
+            f"Modelo principal indisponível ({model_name}): {primary_error}. "
             f"Tentando modelo de fallback ({fallback_model})."
         )
 

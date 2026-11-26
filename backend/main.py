@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 from typing import List
 
 from services.gemini_service import (
@@ -17,7 +17,10 @@ app = FastAPI(
 )
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -96,3 +99,9 @@ def create_recipe(request: RecipeRequest):
             status_code=502,
             detail=str(error)
         )
+
+    except ValidationError as error:
+        raise HTTPException(
+            status_code=502,
+            detail="A Inteligência Artificial retornou uma receita incompleta."
+        ) from error
